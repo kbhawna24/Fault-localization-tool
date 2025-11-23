@@ -1,7 +1,6 @@
 import os
 import sys
 import json
-import subprocess
 from pathlib import Path
 
 if sys.platform == 'win32':
