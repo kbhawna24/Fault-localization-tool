@@ -1,5 +1,6 @@
 {
   "1": [
+    "use '==' to turn this assignment into an equality comparison",
     "uninitialized",
     "use of uninitialized",
     "null pointer",

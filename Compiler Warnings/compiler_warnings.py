@@ -109,8 +109,8 @@ def compile_and_collect_warnings(code_path):
     return {
         "compiler": compiler,
         "return_code": process.returncode,
-        "stdout": stdout.strip(),
-        "stderr": stderr.strip(),
+        # "stdout": stdout.strip(),
+        # "stderr": stderr.strip(),
         # "warnings": warnings,
         "severity_groups": groups,
         "diagnostic_flags": flags,
