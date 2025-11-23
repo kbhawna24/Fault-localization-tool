@@ -1,0 +1,296 @@
+{
+    "dataset_info": {
+        "name": "C++ Spaghetti Code Detection Dataset",
+        "version": "1.0",
+        "total_samples": 100,
+        "normal_samples": 50,
+        "spaghetti_samples": 50,
+        "severity_levels": {
+            "1": "Critical",
+            "2": "High",
+            "3": "Medium"
+        }
+    },
+    "metric_definitions": {
+        "level_1": [
+            "uninitialized_variable",
+            "null_pointer_dereference",
+            "assignment_as_condition",
+            "out_of_bounds_array_access",
+            "use_after_free"
+        ],
+        "level_2": [
+            "signed_unsigned_comparison",
+            "arithmetic_overflow",
+            "switch_fallthrough",
+            "division_by_zero",
+            "return_local_reference"
+        ],
+        "level_3": [
+            "unused_variable",
+            "unused_function",
+            "unused_parameter",
+            "missing_return",
+            "misleading_indentation",
+            "variable_shadowing",
+            "possible_infinite_loop"
+        ]
+    },
+    "samples": [
+        {
+            "id": 1,
+            "name": "sample_01",
+            "algorithm": "Bubble Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_01.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_01.cpp",
+            "normal_loc": 29,
+            "spaghetti_loc": 42,
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 2,
+            "name": "sample_01_spaghetti",
+            "algorithm": "Bubble Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_01.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_01.cpp",
+            "normal_loc": 29,
+            "spaghetti_loc": 42,
+            "is_spaghetti": true,
+            "severity_level": 1,
+            "metrics": [
+                "uninitialized_variable",
+                "assignment_as_condition"
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sample_02",
+            "algorithm": "Selection Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_02.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_02.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 4,
+            "name": "sample_02_spaghetti",
+            "algorithm": "Selection Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_02.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_02.cpp",
+            "is_spaghetti": true,
+            "severity_level": 2,
+            "metrics": [
+                "signed_unsigned_comparison",
+                "arithmetic_overflow"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "sample_03",
+            "algorithm": "Insertion Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_03.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_03.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 6,
+            "name": "sample_03_spaghetti",
+            "algorithm": "Insertion Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_03.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_03.cpp",
+            "is_spaghetti": true,
+            "severity_level": 3,
+            "metrics": [
+                "unused_variable",
+                "variable_shadowing"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "sample_04",
+            "algorithm": "Merge Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_04.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_04.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 8,
+            "name": "sample_04_spaghetti",
+            "algorithm": "Merge Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_04.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_04.cpp",
+            "is_spaghetti": true,
+            "severity_level": 1,
+            "metrics": [
+                "out_of_bounds_array_access"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "sample_05",
+            "algorithm": "Quick Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_05.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_05.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 10,
+            "name": "sample_05_spaghetti",
+            "algorithm": "Quick Sort",
+            "category": "sorting",
+            "normal_file": "dataset/normal/sample_05.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_05.cpp",
+            "is_spaghetti": true,
+            "severity_level": 2,
+            "metrics": [
+                "return_local_reference"
+            ]
+        },
+        {
+            "id": 11,
+            "name": "sample_06",
+            "algorithm": "Linear Search",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_06.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_06.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 12,
+            "name": "sample_06_spaghetti",
+            "algorithm": "Linear Search",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_06.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_06.cpp",
+            "is_spaghetti": true,
+            "severity_level": 3,
+            "metrics": [
+                "missing_return",
+                "misleading_indentation"
+            ]
+        },
+        {
+            "id": 13,
+            "name": "sample_07",
+            "algorithm": "Binary Search",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_07.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_07.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 14,
+            "name": "sample_07_spaghetti",
+            "algorithm": "Binary Search",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_07.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_07.cpp",
+            "is_spaghetti": true,
+            "severity_level": 1,
+            "metrics": [
+                "uninitialized_variable",
+                "assignment_as_condition"
+            ]
+        },
+        {
+            "id": 15,
+            "name": "sample_08",
+            "algorithm": "Find Duplicates",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_08.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_08.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 16,
+            "name": "sample_08_spaghetti",
+            "algorithm": "Find Duplicates",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_08.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_08.cpp",
+            "is_spaghetti": true,
+            "severity_level": 2,
+            "metrics": [
+                "division_by_zero",
+                "signed_unsigned_comparison"
+            ]
+        },
+        {
+            "id": 17,
+            "name": "sample_09",
+            "algorithm": "Find Peak Element",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_09.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_09.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 18,
+            "name": "sample_09_spaghetti",
+            "algorithm": "Find Peak Element",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_09.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_09.cpp",
+            "is_spaghetti": true,
+            "severity_level": 3,
+            "metrics": [
+                "unused_function",
+                "unused_variable",
+                "unused_parameter",
+                "possible_infinite_loop"
+            ]
+        },
+        {
+            "id": 19,
+            "name": "sample_10",
+            "algorithm": "Count Occurrences",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_10.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_10.cpp",
+            "is_spaghetti": false,
+            "severity_level": null,
+            "metrics": []
+        },
+        {
+            "id": 20,
+            "name": "sample_10_spaghetti",
+            "algorithm": "Count Occurrences",
+            "category": "searching",
+            "normal_file": "dataset/normal/sample_10.cpp",
+            "spaghetti_file": "dataset/spaghetti/sample_10.cpp",
+            "is_spaghetti": true,
+            "severity_level": 1,
+            "metrics": [
+                "uninitialized_variable",
+                "null_pointer_dereference",
+                "assignment_as_condition"
+            ]
+        }
+    ]
+}
