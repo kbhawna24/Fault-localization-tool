@@ -7,7 +7,7 @@ import sys
 # ---------------------------
 # Load Severity Rules from JSON
 # ---------------------------
-RULES_FILE = "./severity_rules.json"
+RULES_FILE = os.path.join(os.path.dirname(__file__), "severity_rules.json")
 
 if not os.path.isfile(RULES_FILE):
     raise FileNotFoundError(f"Severity rules file not found: {RULES_FILE}")
