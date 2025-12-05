@@ -11,6 +11,8 @@ def try_load_clang():
         "/opt/homebrew/opt/llvm/lib/libclang.dylib",
         "/usr/local/opt/llvm/lib/libclang.dylib",
         "/Library/Developer/CommandLineTools/usr/lib/libclang.dylib",
+        "/usr/lib/llvm-14/lib/libclang.so.1",
+        "C:\\Program Files\\LLVM\\bin\\libclang.dll"
     ]
     for p in possible_paths:
         if os.path.exists(p):
@@ -24,18 +26,15 @@ try_load_clang()
 # ---------------------------------------------------------------------
 class ASTMetrics:
     def __init__(self, target_filename):
-        # Store absolute path to ensure we only count nodes in THIS file
         self.target_file = os.path.abspath(target_filename)
         
         # --- Counters ---
         self.node_count = 0
         self.max_depth = 0
         self.max_param_length = 0
-        self.node_kinds = set() # To track unique kinds for repetition rate
-        
+        self.unique_elements = set() 
         self.total_children_count = 0
         self.nodes_with_children = 0
-        
         self.cyclomatic_complexity = 1
         
         # Syntax Counters
@@ -48,12 +47,10 @@ class ASTMetrics:
         # Semantic Counters
         self.cnt_while = 0
         self.cnt_for = 0
-        self.cnt_if_else = 0 # Heuristic: If node has 3+ children
+        self.cnt_if_else = 0 
 
     def get_binary_type(self, node):
-        """Distinguish '=' (Assignment) from '+' (Binary Op)"""
         try:
-            # Check the operator token
             tokens = list(node.get_tokens())
             for t in tokens:
                 if t.spelling in ["=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="]:
@@ -63,17 +60,18 @@ class ASTMetrics:
         return "BINARY_OP"
 
     def traverse(self, node, depth=0):
-        # -------------------------------------------------------
-        # FILTER: Ignore System Headers (iostream, vector, etc.)
-        # -------------------------------------------------------
         if node.location.file:
-            # If the node comes from a file that is NOT our target file, skip it.
             if os.path.abspath(node.location.file.name) != self.target_file:
                 return
 
         # 1. General Node Stats
         self.node_count += 1
-        self.node_kinds.add(node.kind)
+        
+        identifier = node.spelling
+        if not identifier:
+            identifier = str(node.kind)
+        self.unique_elements.add(identifier)
+
         if depth > self.max_depth:
             self.max_depth = depth
 
@@ -83,7 +81,7 @@ class ASTMetrics:
             self.total_children_count += len(children)
             self.nodes_with_children += 1
 
-        # 3. Max Parameter Length (Check Function Declarations)
+        # 3. Max Parameter Length
         if node.kind in [clang.cindex.CursorKind.FUNCTION_DECL, 
                          clang.cindex.CursorKind.CXX_METHOD]:
             params = [c for c in children if c.kind == clang.cindex.CursorKind.PARM_DECL]
@@ -93,15 +91,12 @@ class ASTMetrics:
         # 4. Syntax & Semantic Logic
         k = node.kind
         
-        # --- IF Statements ---
         if k == clang.cindex.CursorKind.IF_STMT:
             self.cnt_if += 1
             self.cyclomatic_complexity += 1
-            # Heuristic: If it has 3 children (Condition, Then, Else), it's an If-Else
             if len(children) >= 3:
                 self.cnt_if_else += 1
         
-        # --- Loops ---
         elif k == clang.cindex.CursorKind.WHILE_STMT:
             self.cnt_while += 1
             self.cyclomatic_complexity += 1
@@ -111,7 +106,6 @@ class ASTMetrics:
         elif k in [clang.cindex.CursorKind.DO_STMT, clang.cindex.CursorKind.CASE_STMT]:
             self.cyclomatic_complexity += 1
 
-        # --- Operations ---
         elif k == clang.cindex.CursorKind.BINARY_OPERATOR:
             op_type = self.get_binary_type(node)
             if op_type == "ASSIGNMENT":
@@ -125,29 +119,50 @@ class ASTMetrics:
         elif k == clang.cindex.CursorKind.RETURN_STMT:
             self.cnt_return += 1
 
-        # Recurse
         for c in children:
             self.traverse(c, depth + 1)
 
-    def get_results(self):
-        # Calculate Averages/Rates
-        avg_branching = 0
+    def get_data(self):
+        # 1. Calculate Derived Metrics
+        avg_branching = 0.0
         if self.nodes_with_children > 0:
             avg_branching = self.total_children_count / self.nodes_with_children
             
-        repetition_rate = 0
+        repetition_rate = 0.0
         if self.node_count > 0:
-            # Rate = 1 - (Unique Types / Total Nodes)
-            repetition_rate = 1.0 - (len(self.node_kinds) / self.node_count)
+            repetition_rate = 1.0 - (len(self.unique_elements) / self.node_count)
+            
+        pure_if = self.cnt_if - self.cnt_if_else
 
-        return {
+        # 2. Calculate Raw Score (14 Metrics)
+        raw_score = 0
+        if avg_branching > 1.59: raw_score += 1
+        if self.cyclomatic_complexity > 4: raw_score += 1
+        if self.max_depth > 13: raw_score += 1
+        if self.node_count > 11.65: raw_score += 1
+        if self.max_param_length > 3: raw_score += 1
+        if repetition_rate > 0.85: raw_score += 1
+        if self.cnt_if > 2: raw_score += 1
+        if self.cnt_binary > 9: raw_score += 1
+        if self.cnt_method_call > 1: raw_score += 1
+        if self.cnt_assignment > 3: raw_score += 1
+        if pure_if > 1: raw_score += 1
+        if self.cnt_if_else > 1: raw_score += 1
+        if self.cnt_while > 0: raw_score += 1
+        if self.cnt_for > 2: raw_score += 1
+
+        # 3. Final Normalized Score
+        final_score = raw_score / 14.0
+
+        # 4. Construct Dictionary WITHOUT the Score
+        metrics_dict = {
             "Structural metrics": {
-                "Branching factor (Average)": round(avg_branching, 2),
+                "Branching factor (Average)": round(avg_branching, 3),
                 "Cyclomatic complexity": self.cyclomatic_complexity,
                 "treeDepth": self.max_depth,
                 "no of nodes": self.node_count,
                 "maxParameter List length": self.max_param_length,
-                "node repetition rate": round(repetition_rate, 2)
+                "node repetition rate": round(repetition_rate, 3)
             },
             "syntax metrics": {
                 "no of if statements": self.cnt_if,
@@ -157,12 +172,14 @@ class ASTMetrics:
                 "no of return statement": self.cnt_return
             },
             "semantic metrics": {
-                "if true (Pure If)": self.cnt_if - self.cnt_if_else,
+                "if true (Pure If)": pure_if,
                 "if-else": self.cnt_if_else,
                 "while loops": self.cnt_while,
                 "for loops": self.cnt_for
             }
         }
+        
+        return round(final_score, 3), metrics_dict
 
 # ---------------------------------------------------------------------
 # 3. Main
@@ -174,7 +191,6 @@ if __name__ == "__main__":
     
     filename = sys.argv[1]
     
-    # Check if file exists
     if not os.path.exists(filename):
         print(f"Error: File '{filename}' not found.")
         sys.exit(1)
@@ -184,5 +200,8 @@ if __name__ == "__main__":
     
     metrics = ASTMetrics(filename)
     metrics.traverse(tu.cursor)
+    score, info = metrics.get_data()
+    print(f"Final Score: {score}")
     
-    print(json.dumps(metrics.get_results(), indent=2))
+    # Print Metrics Dict Separately
+    #print(json.dumps(info, indent=2))
