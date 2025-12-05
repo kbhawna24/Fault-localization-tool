@@ -201,7 +201,11 @@ if __name__ == "__main__":
     metrics = ASTMetrics(filename)
     metrics.traverse(tu.cursor)
     score, info = metrics.get_data()
-    print(f"Final Score: {score}")
+    result = {
+        "ast_badness_score": score,
+        "ast_metrics": info
+    }
+    print(json.dumps(result, indent=2))
     
     # Print Metrics Dict Separately
     #print(json.dumps(info, indent=2))

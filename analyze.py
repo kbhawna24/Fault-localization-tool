@@ -49,9 +49,25 @@ def analyze_file(source_file, clang_args):
         ret, out, err = run_cmd(["python3", path, tmp_path])
 
         try:
-            diagnostics = json.loads(out)
+            compiler_diagnostics = json.loads(out)
         except json.JSONDecodeError:
-            diagnostics = {"error": "failed to parse compiler output", "raw": out}
+            compiler_diagnostics = {"error": "failed to parse compiler output", "raw": out}
+
+        path = os.path.join(cwd, "AST Generation/generate_updated_metrics.py")
+        ret, out, err = run_cmd(["python3", path, tmp_path])    
+
+        try:
+            ast_metrics = json.loads(out)
+        except json.JSONDecodeError:
+            ast_metrics = {"error": "failed to parse AST metrics output", "raw": out}
+
+        try:
+            compiler_badness_score = compiler_diagnostics["badness_score"]
+            ast_badness_score = ast_metrics["ast_badness_score"]
+            combined_badness_score = (compiler_badness_score + ast_badness_score) / 2.0
+        except KeyError:
+            combined_badness_score = None
+
 
         results.append({
             "id": u["id"],
@@ -59,7 +75,9 @@ def analyze_file(source_file, clang_args):
             "kind": u["kind"],
             "start_line": u["start_line"],
             "end_line": u["end_line"],
-            "compiler_diagnostics": diagnostics,
+            "compiler_diagnostics": compiler_diagnostics,
+            "ast_metrics": ast_metrics,
+            "combined_badness_score": combined_badness_score
         })
 
         os.remove(tmp_path)
