@@ -22,7 +22,7 @@ def analyze_file(source_file, clang_args):
     # 1. Run extractor
     cwd = os.path.dirname(__file__)
     path = os.path.join(cwd, "CodeSlicing/extract_blocks.py")
-    extractor_cmd = ["python3", path, source_file]
+    extractor_cmd = ["sys.executable", path, source_file]
     
     if clang_args:
         extractor_cmd += ["--"] + clang_args
@@ -46,7 +46,7 @@ def analyze_file(source_file, clang_args):
 
         # run compiler_warnings.py
         path = os.path.join(cwd, "CompilerWarnings/compiler_warnings.py")
-        ret, out, err = run_cmd(["python3", path, tmp_path])
+        ret, out, err = run_cmd(["sys.executable", path, tmp_path])
 
         try:
             compiler_diagnostics = json.loads(out)
@@ -54,7 +54,7 @@ def analyze_file(source_file, clang_args):
             compiler_diagnostics = {"error": "failed to parse compiler output", "raw": out}
 
         path = os.path.join(cwd, "AST Generation/generate_updated_metrics.py")
-        ret, out, err = run_cmd(["python3", path, tmp_path])    
+        ret, out, err = run_cmd(["sys.executable", path, tmp_path])    
 
         try:
             ast_metrics = json.loads(out)
