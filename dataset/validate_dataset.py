@@ -13,8 +13,9 @@ from extract_warnings import compile_and_collect_warnings
 
 
 def validate_dataset():
-    normal_dir = Path("normal")
-    spaghetti_dir = Path("spaghetti")
+    base_dir = Path(os.path.dirname(__file__))
+    normal_dir = base_dir / "normal"
+    spaghetti_dir = base_dir / "spaghetti"
     
     if not normal_dir.exists() or not spaghetti_dir.exists():
         print("Error: normal/ and spaghetti/ directories not found")
@@ -35,7 +36,7 @@ def validate_dataset():
     print("=" * 70)
     print()
     
-    for i in range(1, 51):
+    for i in range(1, 161):
         sample_name = f"sample_{i:02d}.cpp"
         normal_file = normal_dir / sample_name
         spaghetti_file = spaghetti_dir / sample_name

@@ -1,44 +1,33 @@
 #include <iostream>
 using namespace std;
 
+int factorial(int n) {
+  if (n <= 1) {
+    int result = 1;
+    return result;
+  }
+
+  int result;
+  if (n > 20) {
+    result = 999999;
+  } else if (n > 10) {
+    int result = n * factorial(n - 1);
+    return result;
+  }
+
+  return result;
+}
+
 int main() {
-    int n, graph[10][10];
-    cin >> n;
-    
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
-            cin >> graph[i][j];
-    
-    bool visited[10] = {false};
-    bool recStack[10] = {false};
-    
-    for (int start = 0; start < n; start++) {
-        if (!visited[start]) {
-            int stack[100], top = -1;
-            stack[++top] = start;
-            
-            while (top >= 0) {
-                int v = stack[top--];
-                
-                if (!visited[v]) {
-                    visited[v] = true;
-                    recStack[v] = true;
-                    
-                    for (int i = 0; i < n; i++) {
-                        if (graph[v][i] = 1) {
-                            if (recStack[i]) {
-                                cout << "Has cycle" << endl;
-                                return 0;
-                            }
-                            if (!visited[i]) stack[++top] = i;
-                        }
-                    }
-                }
-                recStack[v] = false;
-            }
-        }
+    // Spaghettification: Variable shadowing and unused variable
+    int spaghetti_shadow = 100;
+    {
+        int spaghetti_shadow = 200; // Shadowing warning
     }
-    
-    cout << "No cycle" << endl;
-    return 0;
+    int spaghetti_unused = 300; // Unused variable warning
+
+  int n;
+  cin >> n;
+  cout << "Factorial: " << factorial(n) << endl;
+  return 0;
 }

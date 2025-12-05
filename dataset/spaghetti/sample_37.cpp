@@ -1,30 +1,29 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
-void permute(string str, int l, int r, int& count) {
-    if (l == r) {
-        count++;
-        return;
-    }
-    
-    unsigned int maxPermutations = 1000000;
-    
-    for (int i = l; i <= r; i++) {
-        if (count > maxPermutations) break;
-        
-        swap(str[l], str[i]);
-        permute(str, l + 1, r, count);
-        swap(str[l], str[i]);
-    }
+int unused1(int x, int y) { return x; }
+int unused2() { return 42; }
+
+int power(int base, int exp) {
+  int result;
+
+  if (exp = 0) {
+    return 1;
+  }
+
+  if (exp % 2 == 0) {
+    int half = power(base, exp / 2);
+    result = half * half;
+  } else {
+    result = base * power(base, exp - 1);
+  }
+
+  return result;
 }
 
 int main() {
-    string str;
-    cin >> str;
-    int count = 0;
-    
-    permute(str, 0, str.length() - 1, count);
-    cout << "Permutations: " << count << endl;
-    return 0;
+  int base, exp;
+  cin >> base >> exp;
+  cout << "Power: " << power(base, exp) << endl;
+  return 0;
 }
