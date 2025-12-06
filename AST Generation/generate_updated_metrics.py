@@ -3,9 +3,7 @@ import os
 import sys
 import json
 
-# ---------------------------------------------------------------------
 # 1. Setup libclang (Adjust paths if needed)
-# ---------------------------------------------------------------------
 import platform
 import ctypes.util
 
@@ -52,9 +50,7 @@ def try_load_clang():
 
 try_load_clang()
 
-# ---------------------------------------------------------------------
 # 2. Metrics Calculator
-# ---------------------------------------------------------------------
 class ASTMetrics:
     def __init__(self, target_filename):
         self.target_file = os.path.abspath(target_filename)
@@ -212,9 +208,7 @@ class ASTMetrics:
         
         return round(final_score, 3), metrics_dict
 
-# ---------------------------------------------------------------------
 # 3. Main
-# ---------------------------------------------------------------------
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python generate_ast_metrics.py <cpp_file>")

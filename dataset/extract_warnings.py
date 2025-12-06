@@ -4,9 +4,7 @@ import json
 import shutil
 import sys
 
-# ---------------------------
 # Load Severity Rules from JSON
-# ---------------------------
 RULES_FILE = os.path.join(os.path.dirname(__file__), "severity_rules.json")
 
 if not os.path.isfile(RULES_FILE):
@@ -18,9 +16,8 @@ with open(RULES_FILE, "r") as f:
 SEVERITY_RULES = {int(k): v for k, v in SEVERITY_RULES.items()}
 
 
-# ---------------------------
+
 # Compiler Selection
-# ---------------------------
 def get_compiler():
     if shutil.which("clang++"):
         return "clang++"
@@ -30,9 +27,7 @@ def get_compiler():
         raise RuntimeError("Neither clang++ nor g++ is installed.")
 
 
-# ---------------------------
 # Categorize Warnings
-# ---------------------------
 def categorize_by_severity(warnings):
     groups = {1: [], 2: [], 3: [], 4: []}
 
@@ -57,9 +52,7 @@ def compute_badness_score(groups):
     return weighted_sum / count if count > 0 else 0.0
 
 
-# ---------------------------
 # Compile & Collect Warnings
-# ---------------------------
 def compile_and_collect_warnings(code_path):
     compiler = get_compiler()
 
@@ -118,9 +111,8 @@ def compile_and_collect_warnings(code_path):
     }
 
 
-# ---------------------------
+
 # Extract Warning Lines
-# ---------------------------
 def parse_warnings(compiler_output):
     lines = compiler_output.split("\n")
     warnings = []
@@ -133,9 +125,7 @@ def parse_warnings(compiler_output):
     return warnings
 
 
-# ---------------------------
 # Main Program Entry Point
-# ---------------------------
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         print("Usage: python extract_warnings.py <file.cpp>")

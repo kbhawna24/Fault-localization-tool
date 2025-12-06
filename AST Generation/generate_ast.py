@@ -19,10 +19,7 @@ def try_load_clang():
 try_load_clang()
 
 
-# ---------------------------------------------------------------------
 # Convert AST nodes to Python dict
-# ---------------------------------------------------------------------
-
 def node_to_dict(node):
     children = [node_to_dict(c) for c in node.get_children()]
 
@@ -39,10 +36,7 @@ def node_to_dict(node):
     }
 
 
-# ---------------------------------------------------------------------
 # Parse file → return AST dict
-# ---------------------------------------------------------------------
-
 def generate_ast(filename, compiler_args=None):
     if compiler_args is None:
         compiler_args = ["-std=c++17"]
@@ -56,10 +50,7 @@ def generate_ast(filename, compiler_args=None):
     return node_to_dict(tu.cursor)
 
 
-# ---------------------------------------------------------------------
 # CLI
-# ---------------------------------------------------------------------
-
 if __name__ == "__main__":
     import sys
 
