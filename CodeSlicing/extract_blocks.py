@@ -20,7 +20,67 @@ import json
 import os
 from clang import cindex
 
-cindex.Config.set_library_file("/opt/homebrew/opt/llvm@21/lib/libclang.dylib")
+import platform
+import ctypes.util
+
+def try_load_clang():
+    # 1. If library file is already set, skip
+    if cindex.Config.library_file:
+        return
+
+    # 2. Try to find using ctypes (system standard locations)
+    lib_name = "clang"
+    if platform.system() == "Windows":
+        lib_name = "libclang"
+    
+    path = ctypes.util.find_library(lib_name)
+    if path:
+        if os.path.exists(path):
+             cindex.Config.set_library_file(path)
+             return
+
+    # 3. Fallback: Search common install paths based on OS
+    system = platform.system()
+    possible_paths = []
+
+    if system == "Windows":
+        # Windows users often install LLVM in Program Files
+        possible_paths = [
+            "C:\\Program Files\\LLVM\\bin\\libclang.dll",
+            "C:\\Program Files (x86)\\LLVM\\bin\\libclang.dll",
+        ]
+    elif system == "Darwin": # macOS
+        # Homebrew and Xcode paths
+        possible_paths = [
+            "/opt/homebrew/opt/llvm/lib/libclang.dylib",
+            "/usr/local/opt/llvm/lib/libclang.dylib",
+            "/Library/Developer/CommandLineTools/usr/lib/libclang.dylib",
+        ]
+    elif system == "Linux":
+        # Common Linux package manager paths
+        possible_paths = [
+            "/usr/lib/llvm-14/lib/libclang.so.1",
+            "/usr/lib/llvm-13/lib/libclang.so.1",
+            "/usr/lib/x86_64-linux-gnu/libclang-14.so.1",
+            "/usr/lib/libclang.so",
+        ]
+
+    for p in possible_paths:
+        if os.path.exists(p):
+            cindex.Config.set_library_file(p)
+            return
+            
+    # 4. Final attempt: trust the pip package 'libclang' if installed
+    # (The python bindings often find it themselves if the pypi package includes binaries, 
+    # but strictly speaking the 'clang' pypi package is just bindings. 'libclang' pypi package includes binaries.)
+    try:
+        import libclang
+        # Sometimes just importing it is enough if it monkeypatches, but usually we need the path.
+        # This is a bit of a hail mary.
+    except ImportError:
+        pass
+
+try_load_clang()
 
 def load_file_text(path):
     with open(path, "r", encoding="utf-8", errors="replace") as f:

@@ -6,14 +6,45 @@ import json
 # ---------------------------------------------------------------------
 # 1. Setup libclang (Adjust paths if needed)
 # ---------------------------------------------------------------------
+import platform
+import ctypes.util
+
 def try_load_clang():
-    possible_paths = [
-        "/opt/homebrew/opt/llvm/lib/libclang.dylib",
-        "/usr/local/opt/llvm/lib/libclang.dylib",
-        "/Library/Developer/CommandLineTools/usr/lib/libclang.dylib",
-        "/usr/lib/llvm-14/lib/libclang.so.1",
-        "C:\\Program Files\\LLVM\\bin\\libclang.dll"
-    ]
+    if clang.cindex.Config.library_file:
+        return
+
+    lib_name = "clang"
+    if platform.system() == "Windows":
+        lib_name = "libclang"
+    
+    path = ctypes.util.find_library(lib_name)
+    if path:
+         if os.path.exists(path):
+             clang.cindex.Config.set_library_file(path)
+             return
+
+    system = platform.system()
+    possible_paths = []
+
+    if system == "Windows":
+        possible_paths = [
+            "C:\\Program Files\\LLVM\\bin\\libclang.dll",
+            "C:\\Program Files (x86)\\LLVM\\bin\\libclang.dll",
+        ]
+    elif system == "Darwin":
+        possible_paths = [
+            "/opt/homebrew/opt/llvm/lib/libclang.dylib",
+            "/usr/local/opt/llvm/lib/libclang.dylib",
+            "/Library/Developer/CommandLineTools/usr/lib/libclang.dylib",
+        ]
+    elif system == "Linux":
+        possible_paths = [
+            "/usr/lib/llvm-14/lib/libclang.so.1",
+            "/usr/lib/llvm-13/lib/libclang.so.1",
+            "/usr/lib/x86_64-linux-gnu/libclang-14.so.1",
+            "/usr/lib/libclang.so",
+        ]
+
     for p in possible_paths:
         if os.path.exists(p):
             clang.cindex.Config.set_library_file(p)
