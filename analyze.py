@@ -5,6 +5,15 @@ import subprocess
 import tempfile
 import sys
 import os
+import math
+
+def file_score_softmax(scores, alpha=3.0):
+    if not scores:
+        return 0.0
+    weights = [math.exp(alpha*s) for s in scores]
+    Z = sum(weights)
+    weights = [w/Z for w in weights]  # normalize
+    return sum(w*s for w,s in zip(weights, scores))
 
 def run_cmd(cmd, input=None):
     p = subprocess.Popen(
@@ -82,7 +91,11 @@ def analyze_file(source_file, clang_args):
 
         os.remove(tmp_path)
 
-    return results
+    combined_file_badness_score = sum([r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]) / len(results) if results else 0.0
+    # combined_file_badness_score = file_score_softmax(
+    #     [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
+    # )
+    return results, combined_file_badness_score
 
 
 def main():

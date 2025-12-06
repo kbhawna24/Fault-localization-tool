@@ -3,11 +3,11 @@ import sys
 import json
 from pathlib import Path
 import analyze
+import math
 
 def get_score_and_info(path):
     try:
-        results = analyze.analyze_file(str(path), [])
-        scores = [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
+        results, combined_filed_badness_score = analyze.analyze_file(str(path), [])
         
         compiler_info = {}
         if results and "compiler_diagnostics" in results[0]:
@@ -17,7 +17,7 @@ def get_score_and_info(path):
                 "flags": cd.get("diagnostic_flags")
             }
             
-        return (sum(scores) / len(scores) if scores else 0.0), compiler_info
+        return combined_filed_badness_score, compiler_info
     except:
         return 0.0, {}
 
