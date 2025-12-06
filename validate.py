@@ -30,7 +30,7 @@ def main():
     }
     dataset_base = base / "dataset"
 
-    for i in range(1, 50):
+    for i in range(1, 51):
         name = f"sample_{i:02d}.cpp"
         norm = dataset_base / "normal" / name
         spag = dataset_base / "spaghetti" / name

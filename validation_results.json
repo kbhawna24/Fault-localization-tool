@@ -11,10 +11,10 @@
       "-Rpass-missed=all"
     ]
   },
-  "passed": 43,
+  "passed": 44,
   "caution": 3,
   "failed": 3,
-  "total": 49,
+  "total": 50,
   "data": [
     {
       "name": "sample_01.cpp",
@@ -308,6 +308,12 @@
       "name": "sample_49.cpp",
       "n_score": 0.11201376962933451,
       "s_score": 0.373,
+      "status": "passed"
+    },
+    {
+      "name": "sample_50.cpp",
+      "n_score": 0.1215,
+      "s_score": 0.14405214952404444,
       "status": "passed"
     }
   ]
