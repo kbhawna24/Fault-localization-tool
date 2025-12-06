@@ -91,10 +91,13 @@ def analyze_file(source_file, clang_args):
 
         os.remove(tmp_path)
 
-    combined_file_badness_score = sum([r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]) / len(results) if results else 0.0
-    # combined_file_badness_score = file_score_softmax(
-    #     [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
-    # )
+    # num_blocks = len(results) 
+    # combined_file_badness_score = 0.0
+    # if num_blocks:
+    #     combined_file_badness_score = sum([r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]) / num_blocks
+    combined_file_badness_score = file_score_softmax(
+        [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
+    )
     return results, combined_file_badness_score
 
 

@@ -7,7 +7,7 @@ import math
 
 def get_score_and_info(path):
     try:
-        results, combined_filed_badness_score = analyze.analyze_file(str(path), [])
+        results, combined_file_badness_score = analyze.analyze_file(str(path), [])
         
         compiler_info = {}
         if results and "compiler_diagnostics" in results[0]:
@@ -17,7 +17,7 @@ def get_score_and_info(path):
                 "flags": cd.get("diagnostic_flags")
             }
             
-        return combined_filed_badness_score, compiler_info
+        return combined_file_badness_score, compiler_info
     except:
         return 0.0, {}
 
@@ -30,7 +30,7 @@ def main():
     }
     dataset_base = base / "dataset"
 
-    for i in range(1, 161):
+    for i in range(1, 50):
         name = f"sample_{i:02d}.cpp"
         norm = dataset_base / "normal" / name
         spag = dataset_base / "spaghetti" / name

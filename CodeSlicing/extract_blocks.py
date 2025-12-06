@@ -3,10 +3,9 @@
 import sys
 import json
 import os
-from clang import cindex
-
 import platform
 import ctypes.util
+from clang import cindex
 
 def try_load_clang():
     if cindex.Config.library_file:
@@ -17,42 +16,35 @@ def try_load_clang():
         lib_name = "libclang"
     
     path = ctypes.util.find_library(lib_name)
-    if path:
-        if os.path.exists(path):
-             cindex.Config.set_library_file(path)
-             return
+    if path and os.path.exists(path):
+        cindex.Config.set_library_file(path)
+        return
 
     system = platform.system()
-    possible_paths = []
 
     if system == "Windows":
-        possible_paths = [
+        paths = [
             "C:\\Program Files\\LLVM\\bin\\libclang.dll",
             "C:\\Program Files (x86)\\LLVM\\bin\\libclang.dll",
         ]
     elif system == "Darwin":
-        possible_paths = [
+        paths = [
             "/opt/homebrew/opt/llvm/lib/libclang.dylib",
             "/usr/local/opt/llvm/lib/libclang.dylib",
             "/Library/Developer/CommandLineTools/usr/lib/libclang.dylib",
         ]
-    elif system == "Linux":
-        possible_paths = [
+    else:
+        paths = [
             "/usr/lib/llvm-14/lib/libclang.so.1",
             "/usr/lib/llvm-13/lib/libclang.so.1",
             "/usr/lib/x86_64-linux-gnu/libclang-14.so.1",
             "/usr/lib/libclang.so",
         ]
 
-    for p in possible_paths:
+    for p in paths:
         if os.path.exists(p):
             cindex.Config.set_library_file(p)
             return
-
-    try:
-        import libclang
-    except ImportError:
-        pass
 
 try_load_clang()
 
@@ -68,7 +60,11 @@ def linecol_to_offset(source_text, line, col):
     offset += max(0, col - 1)
     return offset
 
-# Node kinds we treat as function-like
+def get_source_snippet(source_text, start, end):
+    s_off = linecol_to_offset(source_text, start[0], start[1])
+    e_off = linecol_to_offset(source_text, end[0], end[1])
+    return source_text[s_off:e_off]
+
 FUNCTION_KINDS = {
     cindex.CursorKind.FUNCTION_DECL,
     cindex.CursorKind.CXX_METHOD,
@@ -77,100 +73,142 @@ FUNCTION_KINDS = {
     cindex.CursorKind.FUNCTION_TEMPLATE,
 }
 
-# Parent kinds to include if method needs class definition
 PARENT_CLASS_KINDS = {
     cindex.CursorKind.CLASS_DECL,
     cindex.CursorKind.STRUCT_DECL,
     cindex.CursorKind.CLASS_TEMPLATE,
 }
 
-def get_source_snippet(source_text, start, end):
-    # start and end are (line, column) pairs (1-based)
-    s_off = linecol_to_offset(source_text, start[0], start[1])
-    e_off = linecol_to_offset(source_text, end[0], end[1])
-    return source_text[s_off:e_off]
+def get_function_signature(node):
+    # base function name
+    name = node.spelling or "<anon>"
 
-def make_wrapper(preamble, snippet, add_main=True):
+    # parameters
+    param_list = []
+    for arg in node.get_arguments():
+        t = arg.type.spelling
+        nm = arg.spelling or ""
+        param_list.append(f"{t} {nm}".strip())
+    params = ", ".join(param_list)
+
+    # return type
+    try:
+        ret = node.result_type.spelling
+    except:
+        # fallback
+        ret = "auto"
+
+    sig = f"{ret} {name}({params});"
+    return sig
+
+def make_wrapper(preamble, snippet, fwd_decls, add_main=True):
     wrapper = []
-    # basic preamble
     wrapper.append("#include <iostream>")
     wrapper.append("using namespace std;")
+
     if preamble:
-        wrapper.append(preamble)
-    wrapper.append("\n// --- extracted snippet begin ---\n")
-    wrapper.append(snippet)
-    wrapper.append("\n// --- extracted snippet end ---\n")
+        wrapper.append("\n// --- enclosing type begin ---")
+        wrapper.append(preamble.strip())
+        wrapper.append("// --- enclosing type end ---\n")
+
+    if fwd_decls:
+        wrapper.append("// --- forward declarations ---")
+        wrapper.extend(fwd_decls)
+        wrapper.append("")
+
+    wrapper.append("// --- extracted snippet begin ---")
+    wrapper.append(snippet.strip())
+    wrapper.append("// --- extracted snippet end ---")
+
     if add_main:
-        wrapper.append("int main(){ return 0; }")
+        wrapper.append("\nint main(){ return 0; }")
+
     return "\n".join(wrapper)
+
 
 def extract_units(filename, clang_args):
     index = cindex.Index.create()
     tu = index.parse(filename, args=clang_args)
-    src_text = load_file_text(filename)
+    src = load_file_text(filename)
 
     units = []
     uid = 0
 
-    def visit(node, parent=None):
-        nonlocal uid
-        try:
-            kind = node.kind
-        except Exception:
-            return
+    # first collect forward decl info
+    all_functions = []
 
-        if kind in FUNCTION_KINDS and node.is_definition():
+    def collect_signatures(node):
+        if node.kind in FUNCTION_KINDS and node.is_definition():
+            nm = node.spelling
+            if nm and nm != "main":
+                sig = get_function_signature(node)
+                all_functions.append((nm, sig))
+        for c in node.get_children():
+            collect_signatures(c)
+
+    collect_signatures(tu.cursor)
+
+    # now extract code
+    def visit(node):
+        nonlocal uid
+
+        if node.kind in FUNCTION_KINDS and node.is_definition():
+            name = node.spelling or "<anon>"
             start = (node.extent.start.line, node.extent.start.column)
             end   = (node.extent.end.line,   node.extent.end.column)
-            raw = get_source_snippet(src_text, start, end)
+            raw = get_source_snippet(src, start, end)
 
+            # class/struct context
             preamble = ""
             parent = node.semantic_parent
             if parent and parent.kind in PARENT_CLASS_KINDS:
                 pstart = (parent.extent.start.line, parent.extent.start.column)
                 pend   = (parent.extent.end.line,   parent.extent.end.column)
-                parent_text = get_source_snippet(src_text, pstart, pend)
-                if parent_text.strip() and parent_text not in raw:
-                    preamble = parent_text
+                preamble = get_source_snippet(src, pstart, pend)
 
-            name = node.spelling or "<anon>"
-            qname = node.get_usr() or name
+            # forward declarations for all other fns
+            fwd = [sig for (nm, sig) in all_functions if nm != name]
 
-            wrapper = make_wrapper(preamble, raw, name not in ["main", "Main"])
+            wrapper = make_wrapper(
+                preamble=preamble,
+                snippet=raw,
+                fwd_decls=fwd,
+                add_main = (name not in ["main", "Main"])
+            )
 
             units.append({
                 "id": uid,
-                "kind": str(kind).split(".")[-1],
                 "name": name,
-                "usr": qname,
+                "kind": str(node.kind).split(".")[-1],
                 "start_line": start[0],
                 "end_line": end[0],
                 "raw_source": raw,
                 "wrapper_source": wrapper
             })
             uid += 1
-        
+
         for c in node.get_children():
-            visit(c, node)
+            visit(c)
 
     visit(tu.cursor)
     return units
-
 
 def main():
     if len(sys.argv) < 2:
         print("Usage: python extract_blocks.py file.cpp -- [clang args]")
         sys.exit(1)
+
     if "--" in sys.argv:
         idx = sys.argv.index("--")
         source_file = sys.argv[1]
-        clang_args = sys.argv[idx+1:]
+        clang_args = sys.argv[idx + 1:]
     else:
         source_file = sys.argv[1]
         clang_args = []
 
     units = extract_units(source_file, clang_args)
     print(json.dumps(units, indent=2))
+
 
 if __name__ == "__main__":
     main()
