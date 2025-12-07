@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 def get_scores_and_info(path):
     try:
-        results, c_score, a_score, m_score = analyze.analyze_file(str(path), [])
+        results, c_score, a_score, m_score = analyze.analyze_file(str(path), [], block_level=False)
         
         compiler_info = {}
         if results and "compiler_diagnostics" in results[0]:
@@ -38,7 +38,7 @@ def find_best_threshold(scores, thresholds):
             else:
                 TN += 1
             
-            if s_score > t:
+            if s_score >= t:
                 TP += 1
             else:
                 FN += 1
