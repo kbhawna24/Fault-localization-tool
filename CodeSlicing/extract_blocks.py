@@ -193,7 +193,7 @@ def extract_units(filename, clang_args):
     visit(tu.cursor)
     return units
 
-def main():
+if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python extract_blocks.py file.cpp -- [clang args]")
         sys.exit(1)
@@ -208,7 +208,3 @@ def main():
 
     units = extract_units(source_file, clang_args)
     print(json.dumps(units, indent=2))
-
-
-if __name__ == "__main__":
-    main()

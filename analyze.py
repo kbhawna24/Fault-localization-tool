@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-
 import json
 import subprocess
 import tempfile
@@ -12,7 +11,7 @@ def file_score_softmax(scores, alpha=3.0):
         return 0.0
     weights = [math.exp(alpha*s) for s in scores]
     Z = sum(weights)
-    weights = [w/Z for w in weights]  # normalize
+    weights = [w/Z for w in weights]
     return sum(w*s for w,s in zip(weights, scores))
 
 def run_cmd(cmd, input=None):
@@ -28,7 +27,6 @@ def run_cmd(cmd, input=None):
 
 
 def analyze_file(source_file, clang_args):
-    # 1. Run extractor
     cwd = os.path.dirname(__file__)
     path = os.path.join(cwd, "CodeSlicing/extract_blocks.py")
     extractor_cmd = [sys.executable, path, source_file]
@@ -46,14 +44,12 @@ def analyze_file(source_file, clang_args):
 
     results = []
 
-    # 2. Analyze each unit
     for u in units:
         code = u["wrapper_source"]
         with tempfile.NamedTemporaryFile(suffix=".cpp", delete=False) as tmp:
             tmp.write(code.encode("utf-8"))
             tmp_path = tmp.name
 
-        # run compiler_warnings.py
         path = os.path.join(cwd, "CompilerWarnings/compiler_warnings.py")
         ret, out, err = run_cmd([sys.executable, path, tmp_path])
 
@@ -71,9 +67,9 @@ def analyze_file(source_file, clang_args):
             ast_metrics = {"error": "failed to parse AST metrics output", "raw": out}
 
         try:
-            compiler_badness_score = compiler_diagnostics["badness_score"]
-            ast_badness_score = ast_metrics["ast_badness_score"]
-            combined_badness_score = (compiler_badness_score + ast_badness_score) / 2.0
+            compiler_badness_score = float(compiler_diagnostics["badness_score"])
+            ast_badness_score = float(ast_metrics["ast_badness_score"])
+            combined_badness_score = (compiler_badness_score + ast_badness_score) / 2
         except KeyError:
             combined_badness_score = None
 
@@ -91,17 +87,24 @@ def analyze_file(source_file, clang_args):
 
         os.remove(tmp_path)
 
-    # num_blocks = len(results) 
-    # combined_file_badness_score = 0.0
-    # if num_blocks:
-    #     combined_file_badness_score = sum([r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]) / num_blocks
-    combined_file_badness_score = file_score_softmax(
-        [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
-    )
-    return results, combined_file_badness_score
+    compiler_scores = []
+    for r in results:
+        if "compiler_diagnostics" in r and "badness_score" in r["compiler_diagnostics"]:
+            compiler_scores.append(r["compiler_diagnostics"]["badness_score"])
+    file_compiler_score = file_score_softmax(compiler_scores)
 
+    ast_scores = []
+    for r in results:
+        if "ast_metrics" in r and "ast_metrics" in r["ast_metrics"] and "ast_badness_score" in r["ast_metrics"]:
+             ast_scores.append(r["ast_metrics"]["ast_badness_score"])
+    file_ast_score = file_score_softmax(ast_scores)
 
-def main():
+    combined_scores = [r["combined_badness_score"] for r in results if r.get("combined_badness_score") is not None]
+    file_combined_score = file_score_softmax(combined_scores)
+
+    return results, file_compiler_score, file_ast_score, file_combined_score
+
+if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python analyze.py file.cpp -- [clang args]")
         sys.exit(1)
@@ -116,7 +119,3 @@ def main():
 
     results = analyze_file(source_file, clang_args)
     print(json.dumps(results, indent=2))
-
-
-if __name__ == "__main__":
-    main()
