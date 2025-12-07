@@ -163,23 +163,25 @@ class ASTMetrics:
 
         # 2. Calculate Raw Score (14 Metrics)
         raw_score = 0
-        if avg_branching > 1.59: raw_score += 1
-        if self.cyclomatic_complexity > 4: raw_score += 1
-        if self.max_depth > 13: raw_score += 1
-        if self.node_count > 11.65: raw_score += 1
-        if self.max_param_length > 3: raw_score += 1
-        if repetition_rate > 0.85: raw_score += 1
-        if self.cnt_if > 2: raw_score += 1
-        if self.cnt_binary > 9: raw_score += 1
-        if self.cnt_method_call > 1: raw_score += 1
-        if self.cnt_assignment > 3: raw_score += 1
-        if pure_if > 1: raw_score += 1
-        if self.cnt_if_else > 1: raw_score += 1
-        if self.cnt_while > 0: raw_score += 1
-        if self.cnt_for > 2: raw_score += 1
+        if avg_branching > 1.59: raw_score += 1*0.5
+        if self.cyclomatic_complexity > 4: raw_score += 1*1
+        if self.max_depth > 13: raw_score += 1*1
+        if self.node_count > 116.5: raw_score += 1*1
+        if self.max_param_length > 3: raw_score += 1*0.5
+        if repetition_rate > 0.85: raw_score += 1*0.5
+        if self.cnt_if > 2: raw_score += 1*1
+        if self.cnt_binary > 9: raw_score += 1*1
+        if self.cnt_method_call > 1: raw_score += 1*1
+        if self.cnt_assignment > 3: raw_score += 1*1
+        if pure_if > 1: raw_score += 1*1
+        if self.cnt_if_else > 1: raw_score += 1*0.5
+        if self.cnt_while > 0: raw_score += 1*1
+        if self.cnt_for > 2: raw_score += 1*1
 
+        #Weighted total 
+        weighted_total = 0.5 + 1 + 1 + 1 + 0.5 + 0.5 + 1 + 1 + 1 + 1 + 1 + 0.5 + 1 + 1
         # 3. Final Normalized Score
-        final_score = raw_score / 14.0
+        final_score = raw_score / weighted_total
 
         # 4. Construct Dictionary WITHOUT the Score
         metrics_dict = {
