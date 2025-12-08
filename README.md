@@ -66,6 +66,7 @@ Compare the framework against existing techniques such as:
 - AST-based model from *Expert Systems with Applications* (2024)
 
 Evaluation metrics:
+- **Accuracy**
 - **Precision**
 - **Recall**
 - **F1-score**
