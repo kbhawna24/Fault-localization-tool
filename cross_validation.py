@@ -4,7 +4,7 @@ import json
 import numpy as np
 import analyze
 from pathlib import Path
-# import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt
 
 def get_scores_and_info(path):
     try:
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         done = 0
         for future in as_completed(futures):
             done += 1
-            print(f"  {done}/160...", end="\r")
+            print(f"Completed: {done}/160", end="\r")
             res = future.result()
             if res:
                 i, data = res
@@ -134,23 +134,27 @@ if __name__ == "__main__":
         print(f"{r['Metric']:<10} | {r['Threshold']:<9.3f} | {r['Accuracy']:<8.3f} | {r['Precision']:<9.3f} | {r['Recall']:<6.3f} | {r['F1']:<6.3f}")
     print("="*75)
 
-    # plot_pairs = [d[2] for d in train_data]
-    # acc_list, prec_list, rec_list, f1_list = [], [], [], []
-    # for t in thresholds:
-    #     m = evaluate_on_test(plot_pairs, t)
-    #     acc_list.append(m["Accuracy"])
-    #     prec_list.append(m["Precision"])
-    #     rec_list.append(m["Recall"])
-    #     f1_list.append(m["F1"])
-    # 
-    # plt.figure(figsize=(10, 6))
-    # plt.plot(thresholds, acc_list, label="Accuracy vs Threshold")
-    # plt.plot(thresholds, prec_list, label="Precision vs Threshold")
-    # plt.plot(thresholds, rec_list, label="Recall vs Threshold")
-    # plt.plot(thresholds, f1_list, label="F1 vs Threshold")
-    # plt.xlabel("Threshold")
-    # plt.ylabel("Score")
-    # plt.title("Metrics vs Threshold")
-    # plt.legend()
-    # plt.grid()
-    # plt.show()
+    plot_pairs = [d[2] for d in train_data]
+    acc_list, prec_list, rec_list, f1_list = [], [], [], []
+    for t in thresholds:
+        m = evaluate_on_test(plot_pairs, t)
+        acc_list.append(m["Accuracy"])
+        prec_list.append(m["Precision"])
+        rec_list.append(m["Recall"])
+        f1_list.append(m["F1"])
+    
+    def plot_metric(data, name):
+        plt.figure()
+        plt.plot(thresholds, data)
+        plt.xlabel("Threshold")
+        plt.ylabel(name)
+        plt.title(f"{name} vs Threshold")
+        plt.ylim(0, 2)
+        plt.grid()
+    
+    plot_metric(acc_list, "Accuracy")
+    plot_metric(prec_list, "Precision")
+    plot_metric(rec_list, "Recall")
+    plot_metric(f1_list, "F1")
+    
+    plt.show()
